@@ -217,5 +217,55 @@ function voiceInput(){
 
   testGullConnection();
 </script>
-</body>
+</body><div id="authScreen" style="
+display:none;
+position:fixed;
+inset:0;
+z-index:9999;
+background:#080f1d;
+align-items:center;
+justify-content:center;
+font-family:Arial,sans-serif;
+">
+  <div style="
+  background:#101c30;
+  border:1px solid #263e5c;
+  padding:30px;
+  border-radius:18px;
+  width:90%;
+  max-width:380px;
+  color:white;
+  box-sizing:border-box;
+  ">
+    <h1 style="color:#62b6ff;text-align:center;">GULL AI</h1>
+    <h2 id="authTitle" style="text-align:center;">Welcome back</h2>
+
+    <input id="authEmail" type="email" placeholder="Email address"
+      style="width:100%;padding:13px;margin:8px 0;box-sizing:border-box;border-radius:8px;border:1px solid #34516f;background:#091525;color:white;">
+
+    <input id="authPassword" type="password" placeholder="Password"
+      style="width:100%;padding:13px;margin:8px 0;box-sizing:border-box;border-radius:8px;border:1px solid #34516f;background:#091525;color:white;">
+
+    <button id="authSubmit" onclick="handleAuth()" style="
+    width:100%;padding:13px;margin-top:12px;
+    background:#399cff;color:white;border:0;
+    border-radius:8px;font-weight:bold;cursor:pointer;">
+      Log in
+    </button>
+
+    <p id="authMessage" style="text-align:center;color:#a9c8e8;"></p>
+
+    <p style="text-align:center;font-size:14px;">
+      <span id="authSwitchText">Need an account?</span>
+      <a href="#" onclick="toggleAuthMode(event)" style="color:#62b6ff;">Sign up</a>
+    </p>
+
+    <button onclick="continueAsGuest()" style="
+    width:100%;padding:11px;background:transparent;
+    border:1px solid #34516f;color:white;
+    border-radius:8px;cursor:pointer;">
+      Continue as guest
+    </button>
+  </div>
+</div>
 </html>
