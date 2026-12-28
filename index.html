@@ -180,6 +180,18 @@ function voiceInput(){
   };
   recognition.start();
 }
+</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "https://vpxeoyafcbqueugwlnvq.supabase.co/rest/v1/";
+const SUPABASE_KEY = "sb_publishable_UAvYe8DoTXs_yEwM7RlVfQ_KNqlsjHe";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+console.log("GULL Supabase connection ready!");
 </script>
 </body>
 </html>
