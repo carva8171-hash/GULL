@@ -10,10 +10,12 @@
 *{box-sizing:border-box}
 body{margin:0;background:#080c14;color:#edf4ff;font-family:Arial,sans-serif;height:100vh;display:flex;overflow:hidden}
 :root{--blue:#65c5ff;--panel:#0d1420;--muted:#9baabe}
+
 .sidebar{width:270px;background:#090e17;border-right:1px solid #202d40;padding:22px 16px;display:flex;flex-direction:column;flex-shrink:0}
 .brand{display:flex;align-items:center;gap:10px;font-size:23px;font-weight:bold;margin:5px 5px 35px}
-.bird{font-size:30px;color:var(--blue)}
 .brand span:last-child{color:var(--blue)}
+.brand-pic{width:38px;height:38px;object-fit:cover;border-radius:50%;border:2px solid var(--blue)}
+
 .newchat{border:1px solid #398bc4;background:transparent;color:white;padding:13px;border-radius:15px;font-size:15px;cursor:pointer;margin-bottom:18px}
 .nav{padding:13px;color:#b6c4d8;border-radius:12px;cursor:pointer;margin:3px 0}
 .nav.active,.nav:hover{background:#172438;color:white}
@@ -22,48 +24,34 @@ body{margin:0;background:#080c14;color:#edf4ff;font-family:Arial,sans-serif;heig
 .history:hover{background:#182337}
 .history.selected{background:#172438;color:white}
 .bottom{margin-top:auto}
+
 .upgrade{border:1px solid #263c55;border-radius:14px;padding:13px;margin-bottom:15px;font-size:13px}
 .upgrade button{width:100%;padding:10px;background:#111d2d;color:var(--blue);border:1px solid #35516d;border-radius:10px;margin-top:12px;cursor:pointer}
 
-.profile-button{
-  display:flex;
-  align-items:center;
-  gap:10px;
-  width:100%;
-  padding:8px;
-  background:transparent;
-  border:0;
-  color:#b6c4d8;
-  text-align:left;
-  cursor:pointer;
-  font-size:14px;
-  border-radius:12px;
-}
+.profile-button{display:flex;align-items:center;gap:10px;width:100%;padding:8px;background:transparent;border:0;color:#b6c4d8;text-align:left;cursor:pointer;font-size:14px;border-radius:12px}
 .profile-button:hover{background:#172438}
-.profile-pic{
-  width:38px;
-  height:38px;
-  border-radius:50%;
-  object-fit:cover;
-  border:2px solid var(--blue);
-  flex-shrink:0;
-}
+.profile-pic{width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid var(--blue);flex-shrink:0}
 
 main{flex:1;display:flex;flex-direction:column;min-width:0;position:relative;background:radial-gradient(ellipse at 80% 5%,#173c65 0%,#101c30 22%,#080c14 55%)}
 .topbar{height:60px;display:flex;align-items:center;justify-content:flex-end;padding:0 25px;color:#aabbd0;font-size:13px}
 .content{flex:1;overflow-y:auto;padding:25px 20px}
 .welcome{max-width:850px;margin:10vh auto 0;text-align:center}
-.logo{width:88px;height:88px;border:3px solid var(--blue);border-radius:50%;display:grid;place-items:center;margin:0 auto 35px;color:var(--blue);font-size:43px;box-shadow:0 0 28px #268bdb}
+
+.logo{width:110px;height:110px;border:2px solid var(--blue);border-radius:50%;overflow:hidden;margin:0 auto 35px;box-shadow:0 0 28px #268bdb}
+.logo img{width:100%;height:100%;object-fit:cover;display:block}
+
 .welcome small{font-size:20px;color:#aabbd0}
 .welcome h1{font-size:clamp(30px,5vw,53px);font-weight:500;margin:17px 0 35px}
 .suggestions{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
 .suggestion{background:#101a29;border:1px solid #26374d;border-radius:18px;padding:20px;text-align:left;color:#eaf4ff;cursor:pointer;min-height:95px}
 .suggestion:hover{border-color:var(--blue);background:#14243a}
 .suggestion span{display:block;color:var(--blue);font-size:23px;margin-bottom:12px}
+
 .messages{max-width:850px;margin:0 auto}
 .message{padding:15px 19px;border-radius:16px;margin:14px 0;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
 .user{background:#17304b;margin-left:auto;max-width:80%}
 .bot{background:#101a29;border:1px solid #26374d;max-width:90%}
+
 .composer-wrap{padding:15px 25px 25px}
 .composer{max-width:880px;margin:auto;border:1px solid #68c6ff;border-radius:23px;padding:17px 20px;background:#0c1420;box-shadow:0 0 20px #218ad944}
 textarea{width:100%;resize:none;background:transparent;border:0;outline:0;color:white;font:15px Arial;min-height:40px}
@@ -75,13 +63,14 @@ textarea::placeholder{color:#9eacc0}
 .model{color:#dcecff;background:#111e30;border:1px solid #26374d;border-radius:20px;padding:9px;font-size:12px}
 .send{width:44px;height:44px;border:0;border-radius:13px;background:var(--blue);color:#06111d;font-size:22px;cursor:pointer}
 .footer{text-align:center;color:#6f8095;font-size:11px;padding-top:10px}
+
 #authScreen input{width:100%;padding:13px;margin:8px 0;border-radius:8px;border:1px solid #34516f;background:#091525;color:white}
 #authScreen button{cursor:pointer}
 
 @media(max-width:650px){
 .sidebar{width:75px;padding:12px 7px}
 .brand{font-size:14px;margin:8px 0 25px;gap:3px}
-.bird{font-size:20px}
+.brand-pic{width:30px;height:30px}
 .newchat{font-size:11px;padding:9px 3px}
 .nav{font-size:11px;padding:10px 4px}
 .section,.history,.upgrade{display:none}
@@ -100,8 +89,10 @@ textarea::placeholder{color:#9eacc0}
 
 <aside class="sidebar">
 
+  <!-- TOP-LEFT STAR LOGO -->
   <div class="brand">
-    <span class="bird">➤</span> GULL <span>AI</span>
+    <img src="gull-pfp.webp" class="brand-pic" alt="GULL logo">
+    GULL <span>AI</span>
   </div>
 
   <button class="newchat" onclick="newChat()">＋ New Chat</button>
@@ -121,13 +112,9 @@ textarea::placeholder{color:#9eacc0}
       <button onclick="alert('GULL Pro is coming soon!')">Explore Pro</button>
     </div>
 
-    <!-- GULL PROFILE PICTURE -->
+    <!-- BOTTOM-LEFT PROFILE PICTURE -->
     <button class="profile-button" id="guestButton" onclick="showAuth()">
-      <img
-        src="gull-pfp.webp"
-        alt="GULL profile picture"
-        class="profile-pic"
-      >
+      <img src="gull-pfp.webp" alt="GULL profile picture" class="profile-pic">
       <span id="accountLabel">Guest — Log in</span>
     </button>
 
@@ -141,7 +128,12 @@ textarea::placeholder{color:#9eacc0}
   <div class="content" id="content">
 
     <div class="welcome" id="welcome">
-      <div class="logo">➤</div>
+
+      <!-- CENTRE STAR LOGO -->
+      <div class="logo">
+        <img src="gull-pfp.webp" alt="GULL AI">
+      </div>
+
       <small>Welcome to GULL AI</small>
       <h1>How Can I Assist You?</h1>
 
@@ -158,6 +150,7 @@ textarea::placeholder{color:#9eacc0}
           <span>▧</span>Create an image →
         </button>
       </div>
+
     </div>
 
     <div class="messages" id="messages"></div>
@@ -167,17 +160,11 @@ textarea::placeholder{color:#9eacc0}
   <div class="composer-wrap">
     <div class="composer">
 
-      <textarea
-        id="prompt"
-        rows="2"
-        placeholder="✧ Ask GULL anything..."
-        onkeydown="handleKey(event)"
-      ></textarea>
+      <textarea id="prompt" rows="2" placeholder="✧ Ask GULL anything..." onkeydown="handleKey(event)"></textarea>
 
       <div class="tools">
 
         <button class="tool" title="Attach a file" onclick="document.getElementById('file').click()">📎</button>
-
         <input id="file" type="file" hidden onchange="attachFile(this)">
 
         <button class="tool" title="Voice input" onclick="voiceInput()">🎙</button>
@@ -204,11 +191,9 @@ textarea::placeholder{color:#9eacc0}
   <div style="background:#101c30;border:1px solid #263e5c;padding:30px;border-radius:18px;width:90%;max-width:380px;color:white;">
 
     <h1 style="color:#62b6ff;text-align:center;">GULL AI</h1>
-
     <h2 id="authTitle" style="text-align:center;">Welcome back</h2>
 
     <input id="authEmail" type="email" placeholder="Email address" autocomplete="email">
-
     <input id="authPassword" type="password" placeholder="Password" autocomplete="current-password">
 
     <button id="authSubmit" onclick="handleAuth()" style="width:100%;padding:13px;margin-top:12px;background:#399cff;color:white;border:0;border-radius:8px;font-weight:bold;">
@@ -358,7 +343,6 @@ function sendMessage() {
   if (!getActiveChat()) createChat();
 
   addMessage(text, 'user');
-
   promptBox.value = '';
 
   addMessage(
