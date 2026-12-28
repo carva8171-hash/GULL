@@ -168,39 +168,54 @@ function attachFile(input){
 }
 
 function voiceInput(){
-  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
+
   if(!SpeechRecognition){
     alert('Voice input is not supported in this browser. Try Chrome.');
     return;
   }
-  const recognition=new SpeechRecognition();
-  recognition.lang='en-GB';
-  recognition.onresult=e=>{
-    promptBox.value=e.results[0][0].transcript;
+
+  const recognition = new SpeechRecognition();
+  recognition.lang = 'en-GB';
+
+  recognition.onresult = e => {
+    promptBox.value = e.results[0][0].transcript;
   };
+
   recognition.start();
 }
-
-
-<!-- Your original website JavaScript -->
-<script>
-  // Keep all your existing GULL functions here.
 </script>
 
 <!-- Supabase library -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script type="module">
+  import { createClient } from
+    "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-<!-- Supabase connection -->
-<script>
   const SUPABASE_URL = "https://vpxeoyafcbqueugwlnvq.supabase.co";
-  const SUPABASE_KEY = "sb_publishable_UAvYe8DoTXs_yEwM7RlVfQ_KNqlsjHe";
+  const SUPABASE_KEY = "YOUR_PUBLISHABLE_KEY";
 
-  const gullDatabase = window.supabase.createClient(
+  const gullDatabase = createClient(
     SUPABASE_URL,
     SUPABASE_KEY
   );
 
   console.log("GULL Supabase client initialized!");
+
+  async function testGullConnection() {
+    const { error } = await gullDatabase
+      .from("conversations")
+      .select("id")
+      .limit(1);
+
+    if(error){
+      console.error("GULL database error:", error.message);
+    } else {
+      console.log("GULL database connection successful!");
+    }
+  }
+
+  testGullConnection();
 </script>
 </body>
 </html>
