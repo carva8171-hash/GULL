@@ -181,31 +181,26 @@ function voiceInput(){
   recognition.start();
 }
 
+
+<!-- Your original website JavaScript -->
+<script>
+  // Keep all your existing GULL functions here.
+</script>
+
+<!-- Supabase library -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
+<!-- Supabase connection -->
 <script>
-const SUPABASE_URL = "https://vpxeoyafcbqueugwlnvq.supabase.co/rest/v1/";
-const SUPABASE_KEY = "sb_publishable_UAvYe8DoTXs_yEwM7RlVfQ_KNqlsjHe";
+  const SUPABASE_URL = "YOUR_PROJECT_URL";
+  const SUPABASE_KEY = "YOUR_PUBLISHABLE_KEY";
 
-const gullDatabase = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+  const gullDatabase = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
 
-async function testGullConnection() {
-  const { data, error } = await gullDatabase
-    .from("conversations")
-    .select("id")
-    .limit(1);
-
-  if (error) {
-    console.error("GULL database error:", error.message);
-  } else {
-    console.log("GULL database connection successful!");
-  }
-}
-
-testGullConnection();
+  console.log("GULL Supabase client initialized!");
 </script>
 </body>
 </html>
