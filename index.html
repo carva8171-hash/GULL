@@ -1,1 +1,185 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GULL AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080c14;color:#edf4ff;font-family:Arial,sans-serif;height:100vh;display:flex;overflow:hidden}
+:root{--blue:#65c5ff;--panel:#0d1420;--muted:#9baabe}
+.sidebar{width:270px;background:#090e17;border-right:1px solid #202d40;padding:22px 16px;display:flex;flex-direction:column;flex-shrink:0}
+.brand{display:flex;align-items:center;gap:10px;font-size:23px;font-weight:bold;margin:5px 5px 35px}
+.bird{font-size:30px;color:var(--blue)}
+.brand span:last-child{color:var(--blue)}
+.newchat{border:1px solid #398bc4;background:transparent;color:white;padding:13px;border-radius:15px;font-size:15px;cursor:pointer;margin-bottom:18px}
+.nav{padding:13px;color:#b6c4d8;border-radius:12px;cursor:pointer;margin:3px 0}
+.nav.active,.nav:hover{background:#172438;color:white}
+.section{font-size:11px;color:#8292a8;margin:22px 8px 10px}
+.history{color:#a9b6c8;font-size:13px;padding:9px;border-radius:8px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.history:hover{background:#182337}
+.bottom{margin-top:auto}
+.upgrade{border:1px solid #263c55;border-radius:14px;padding:13px;margin-bottom:15px;font-size:13px}
+.upgrade button{width:100%;padding:10px;background:#111d2d;color:var(--blue);border:1px solid #35516d;border-radius:10px;margin-top:12px;cursor:pointer}
+main{flex:1;display:flex;flex-direction:column;min-width:0;position:relative;background:radial-gradient(ellipse at 80% 5%,#173c65 0%,#101c30 22%,#080c14 55%)}
+.topbar{height:60px;display:flex;align-items:center;justify-content:flex-end;padding:0 25px;color:#aabbd0;font-size:13px}
+.content{flex:1;overflow-y:auto;padding:25px 20px}
+.welcome{max-width:850px;margin:10vh auto 0;text-align:center}
+.logo{width:88px;height:88px;border:3px solid var(--blue);border-radius:50%;display:grid;place-items:center;margin:0 auto 35px;color:var(--blue);font-size:43px;box-shadow:0 0 28px #268bdb}
+.welcome small{font-size:20px;color:#aabbd0}
+.welcome h1{font-size:clamp(30px,5vw,53px);font-weight:500;margin:17px 0 35px}
+.suggestions{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.suggestion{background:#101a29;border:1px solid #26374d;border-radius:18px;padding:20px;text-align:left;color:#eaf4ff;cursor:pointer;min-height:95px}
+.suggestion:hover{border-color:var(--blue);background:#14243a}
+.suggestion span{display:block;color:var(--blue);font-size:23px;margin-bottom:12px}
+.messages{max-width:850px;margin:0 auto}
+.message{padding:15px 19px;border-radius:16px;margin:14px 0;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.user{background:#17304b;margin-left:auto;max-width:80%}
+.bot{background:#101a29;border:1px solid #26374d;max-width:90%}
+.composer-wrap{padding:15px 25px 25px}
+.composer{max-width:880px;margin:auto;border:1px solid #68c6ff;border-radius:23px;padding:17px 20px;background:#0c1420;box-shadow:0 0 20px #218ad944}
+textarea{width:100%;resize:none;background:transparent;border:0;outline:0;color:white;font:15px Arial;min-height:40px}
+textarea::placeholder{color:#9eacc0}
+.tools{display:flex;align-items:center;gap:10px}
+.tool{background:transparent;border:0;color:#a9c2da;font-size:20px;cursor:pointer;padding:7px}
+.tool:hover{color:var(--blue)}
+.spacer{flex:1}
+.model{color:#dcecff;background:#111e30;border:1px solid #26374d;border-radius:20px;padding:9px;font-size:12px}
+.send{width:44px;height:44px;border:0;border-radius:13px;background:var(--blue);color:#06111d;font-size:22px;cursor:pointer}
+.footer{text-align:center;color:#6f8095;font-size:11px;padding-top:10px}
+@media(max-width:650px){
+.sidebar{width:75px;padding:12px 7px}
+.brand{font-size:14px;margin:8px 0 25px;gap:3px}
+.bird{font-size:20px}
+.newchat{font-size:11px;padding:9px 3px}
+.nav{font-size:11px;padding:10px 4px}
+.section,.history,.upgrade{display:none}
+.welcome{margin-top:8vh}
+.suggestions{grid-template-columns:1fr}
+.composer-wrap{padding:10px}
+.topbar{height:40px}
+}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="brand"><span class="bird">➤</span> GULL <span>AI</span></div>
+  <button class="newchat" onclick="newChat()">＋ New Chat</button>
+  <div class="nav active">◉ &nbsp; Chat</div>
+  <div class="nav">♧ &nbsp; API</div>
+  <div class="nav">♧ &nbsp; Community</div>
+  <div class="section">PINNED</div>
+  <div id="history">
+    <div class="history">◷ &nbsp; Welcome to GULL</div>
+  </div>
+  <div class="bottom">
+    <div class="upgrade">
+      <b>♛ &nbsp; GULL Pro</b>
+      <p>More powerful AI features coming soon.</p>
+      <button onclick="alert('GULL Pro is coming soon!')">Explore Pro</button>
+    </div>
+    <div class="nav">● &nbsp; Guest</div>
+  </div>
+</aside>
+
+<main>
+  <div class="topbar">✦ &nbsp; GULL AI Assistant</div>
+  <div class="content" id="content">
+    <div class="welcome" id="welcome">
+      <div class="logo">➤</div>
+      <small>Welcome to GULL AI</small>
+      <h1>How Can I Assist You?</h1>
+      <div class="suggestions">
+        <button class="suggestion" onclick="suggest('Explain something complex')"><span>✧</span>Explain something complex →</button>
+        <button class="suggestion" onclick="suggest('Help me write some code')"><span>⌘</span>Write some code →</button>
+        <button class="suggestion" onclick="suggest('Help me create an image')"><span>▧</span>Create an image →</button>
+      </div>
+    </div>
+    <div class="messages" id="messages"></div>
+  </div>
+
+  <div class="composer-wrap">
+    <div class="composer">
+      <textarea id="prompt" rows="2" placeholder="✧  Ask GULL anything..." onkeydown="handleKey(event)"></textarea>
+      <div class="tools">
+        <button class="tool" title="Attach a file" onclick="document.getElementById('file').click()">📎</button>
+        <input id="file" type="file" hidden onchange="attachFile(this)">
+        <button class="tool" title="Voice input" onclick="voiceInput()">🎙</button>
+        <div class="spacer"></div>
+        <span class="model">GULL AI ▾</span>
+        <button class="send" onclick="sendMessage()">↑</button>
+      </div>
+    </div>
+    <div class="footer">GULL AI can make mistakes. Check important information.</div>
+  </div>
+</main>
+
+<script>
+const promptBox=document.getElementById('prompt');
+const messages=document.getElementById('messages');
+const content=document.getElementById('content');
+
+function addMessage(text,type){
+  document.getElementById('welcome')?.remove();
+  const div=document.createElement('div');
+  div.className='message '+type;
+  div.textContent=text;
+  messages.appendChild(div);
+  content.scrollTop=content.scrollHeight;
+}
+
+function sendMessage(){
+  const text=promptBox.value.trim();
+  if(!text)return;
+  addMessage(text,'user');
+  promptBox.value='';
+  addMessage("Thanks for trying GULL! 💙 The website interface is working. The AI brain still needs to be connected, which we'll set up next.",'bot');
+  const history=document.getElementById('history');
+  const item=document.createElement('div');
+  item.className='history';
+  item.textContent='◷  '+text.slice(0,23);
+  history.prepend(item);
+}
+
+function suggest(text){
+  promptBox.value=text;
+  promptBox.focus();
+}
+
+function newChat(){
+  messages.innerHTML='';
+  content.scrollTop=0;
+  content.insertAdjacentHTML('afterbegin',`<div class="welcome" id="welcome"><div class="logo">➤</div><small>Welcome to GULL AI</small><h1>How Can I Assist You?</h1><div class="suggestions"><button class="suggestion" onclick="suggest('Explain something complex')"><span>✧</span>Explain something complex →</button><button class="suggestion" onclick="suggest('Help me write some code')"><span>⌘</span>Write some code →</button><button class="suggestion" onclick="suggest('Help me create an image')"><span>▧</span>Create an image →</button></div></div>`);
+}
+
+function handleKey(event){
+  if(event.key==='Enter'&&!event.shiftKey){
+    event.preventDefault();
+    sendMessage();
+  }
+}
+
+function attachFile(input){
+  if(input.files.length){
+    addMessage('Selected file: '+input.files[0].name,'user');
+    addMessage('File upload is displayed, but file reading and AI analysis are not connected yet.','bot');
+  }
+}
+
+function voiceInput(){
+  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SpeechRecognition){
+    alert('Voice input is not supported in this browser. Try Chrome.');
+    return;
+  }
+  const recognition=new SpeechRecognition();
+  recognition.lang='en-GB';
+  recognition.onresult=e=>{
+    promptBox.value=e.results[0][0].transcript;
+  };
+  recognition.start();
+}
+</script>
+</body>
+</html>
