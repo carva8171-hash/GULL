@@ -48,6 +48,8 @@ textarea::placeholder{color:#9eacc0}
 .model{color:#dcecff;background:#111e30;border:1px solid #26374d;border-radius:20px;padding:9px;font-size:12px}
 .send{width:44px;height:44px;border:0;border-radius:13px;background:var(--blue);color:#06111d;font-size:22px;cursor:pointer}
 .footer{text-align:center;color:#6f8095;font-size:11px;padding-top:10px}
+#authScreen input{width:100%;padding:13px;margin:8px 0;border-radius:8px;border:1px solid #34516f;background:#091525;color:white}
+#authScreen button{cursor:pointer}
 @media(max-width:650px){
 .sidebar{width:75px;padding:12px 7px}
 .brand{font-size:14px;margin:8px 0 25px;gap:3px}
@@ -63,6 +65,7 @@ textarea::placeholder{color:#9eacc0}
 </style>
 </head>
 <body>
+
 <aside class="sidebar">
   <div class="brand"><span class="bird">➤</span> GULL <span>AI</span></div>
   <button class="newchat" onclick="newChat()">＋ New Chat</button>
@@ -79,16 +82,9 @@ textarea::placeholder{color:#9eacc0}
       <p>More powerful AI features coming soon.</p>
       <button onclick="alert('GULL Pro is coming soon!')">Explore Pro</button>
     </div>
-   <button class="nav" onclick="showAuth()" style="
-background:transparent;
-border:0;
-color:#b6c4d8;
-text-align:left;
-width:100%;
-cursor:pointer;
-font-size:14px;">
-● &nbsp; Guest — Log in
-</button>
+    <button class="nav" id="guestButton" onclick="showAuth()" style="background:transparent;border:0;color:#b6c4d8;text-align:left;width:100%;cursor:pointer;font-size:14px;">
+      ● &nbsp; Guest — Log in
+    </button>
   </div>
 </aside>
 
@@ -110,7 +106,7 @@ font-size:14px;">
 
   <div class="composer-wrap">
     <div class="composer">
-      <textarea id="prompt" rows="2" placeholder="✧  Ask GULL anything..." onkeydown="handleKey(event)"></textarea>
+      <textarea id="prompt" rows="2" placeholder="✧ Ask GULL anything..." onkeydown="handleKey(event)"></textarea>
       <div class="tools">
         <button class="tool" title="Attach a file" onclick="document.getElementById('file').click()">📎</button>
         <input id="file" type="file" hidden onchange="attachFile(this)">
@@ -123,6 +119,32 @@ font-size:14px;">
     <div class="footer">GULL AI can make mistakes. Check important information.</div>
   </div>
 </main>
+
+<!-- Account screen -->
+<div id="authScreen" style="display:none;position:fixed;inset:0;z-index:9999;background:#080f1d;align-items:center;justify-content:center;font-family:Arial,sans-serif;">
+  <div style="background:#101c30;border:1px solid #263e5c;padding:30px;border-radius:18px;width:90%;max-width:380px;color:white;">
+    <h1 style="color:#62b6ff;text-align:center;">GULL AI</h1>
+    <h2 id="authTitle" style="text-align:center;">Welcome back</h2>
+
+    <input id="authEmail" type="email" placeholder="Email address" autocomplete="email">
+    <input id="authPassword" type="password" placeholder="Password" autocomplete="current-password">
+
+    <button id="authSubmit" onclick="handleAuth()" style="width:100%;padding:13px;margin-top:12px;background:#399cff;color:white;border:0;border-radius:8px;font-weight:bold;">
+      Log in
+    </button>
+
+    <p id="authMessage" style="text-align:center;color:#a9c8e8;"></p>
+
+    <p style="text-align:center;font-size:14px;">
+      <span id="authSwitchText">Need an account?</span>
+      <a href="#" onclick="toggleAuthMode(event)" style="color:#62b6ff;">Sign up</a>
+    </p>
+
+    <button onclick="continueAsGuest()" style="width:100%;padding:11px;background:transparent;border:1px solid #34516f;color:white;border-radius:8px;">
+      Continue as guest
+    </button>
+  </div>
+</div>
 
 <script>
 const promptBox=document.getElementById('prompt');
@@ -177,107 +199,132 @@ function attachFile(input){
 }
 
 function voiceInput(){
-  const SpeechRecognition =
-    window.SpeechRecognition || window.webkitSpeechRecognition;
-
+  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SpeechRecognition){
     alert('Voice input is not supported in this browser. Try Chrome.');
     return;
   }
-
-  const recognition = new SpeechRecognition();
-  recognition.lang = 'en-GB';
-
-  recognition.onresult = e => {
-    promptBox.value = e.results[0][0].transcript;
+  const recognition=new SpeechRecognition();
+  recognition.lang='en-GB';
+  recognition.onresult=e=>{
+    promptBox.value=e.results[0][0].transcript;
   };
-
   recognition.start();
 }
 </script>
 
-<!-- Supabase library -->
+<!-- Supabase account system -->
 <script type="module">
-  import { createClient } from
-    "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+import { createClient } from
+  "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-  const SUPABASE_URL = "https://vpxeoyafcbqueugwlnvq.supabase.co";
-  const SUPABASE_KEY = "sb_publishable_UAvYe8DoTXs_yEwM7RlVfQ_KNqlsjHe";
+const SUPABASE_URL = "https://vpxeoyafcbqueugwlnvq.supabase.co";
 
-  const gullDatabase = createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-  );
+/* This is the public publishable key already used in your project.
+   Never put a secret or service-role key in website code. */
+const SUPABASE_KEY = "sb_publishable_UAvYe8DoTXs_yEwM7RlVfQ_KNqlsjHe";
 
-  console.log("GULL Supabase client initialized!");
+const gullDatabase = createClient(SUPABASE_URL,SUPABASE_KEY);
+let isSignUp=false;
 
-  async function testGullConnection() {
-    const { error } = await gullDatabase
-      .from("conversations")
-      .select("id")
-      .limit(1);
+const authScreen=document.getElementById("authScreen");
+const authMessage=document.getElementById("authMessage");
+const authSubmit=document.getElementById("authSubmit");
+const guestButton=document.getElementById("guestButton");
 
-    if(error){
-      console.error("GULL database error:", error.message);
-    } else {
-      console.log("GULL database connection successful!");
-    }
+window.showAuth=function(){
+  authScreen.style.display="flex";
+  authMessage.textContent="";
+};
+
+window.continueAsGuest=function(){
+  authScreen.style.display="none";
+};
+
+window.toggleAuthMode=function(event){
+  event.preventDefault();
+  isSignUp=!isSignUp;
+
+  document.getElementById("authTitle").textContent=
+    isSignUp?"Create your account":"Welcome back";
+
+  authSubmit.textContent=isSignUp?"Sign up":"Log in";
+
+  document.getElementById("authSwitchText").textContent=
+    isSignUp?"Already have an account?":"Need an account?";
+
+  event.currentTarget.textContent=isSignUp?"Log in":"Sign up";
+  authMessage.textContent="";
+};
+
+window.handleAuth=async function(){
+  const email=document.getElementById("authEmail").value.trim();
+  const password=document.getElementById("authPassword").value;
+
+  if(!email||!password){
+    authMessage.textContent="Please enter your email and password.";
+    return;
   }
 
-  testGullConnection();
+  if(password.length<8){
+    authMessage.textContent="Please use a password with at least 8 characters.";
+    return;
+  }
+
+  authSubmit.disabled=true;
+  authMessage.textContent="Please wait...";
+
+  try{
+    if(isSignUp){
+      const {data,error}=await gullDatabase.auth.signUp({
+        email,
+        password,
+        options:{
+          emailRedirectTo:window.location.origin+window.location.pathname
+        }
+      });
+
+      if(error)throw error;
+
+      authMessage.textContent=data.session
+        ?"Account created. You're signed in!"
+        :"Account created. Please check your email for a verification link.";
+    }else{
+      const {error}=await gullDatabase.auth.signInWithPassword({
+        email,
+        password
+      });
+
+      if(error)throw error;
+
+      authMessage.textContent="You're logged in!";
+      authScreen.style.display="none";
+    }
+  }catch(error){
+    authMessage.textContent=error.message||"Something went wrong. Please try again.";
+  }finally{
+    authSubmit.disabled=false;
+  }
+};
+
+gullDatabase.auth.onAuthStateChange((_event,session)=>{
+  if(session){
+    authScreen.style.display="none";
+    guestButton.textContent="●  "+(session.user.email||"Account");
+    guestButton.onclick=async()=>{
+      const {error}=await gullDatabase.auth.signOut();
+      if(error){
+        alert("Couldn't log out: "+error.message);
+      }
+    };
+  }else{
+    guestButton.textContent="●  Guest — Log in";
+    guestButton.onclick=window.showAuth;
+  }
+});
+
+console.log("GULL account system initialized.");
 </script>
-<!-- Account screen -->
-<div id="authScreen" style="
-display:none;
-position:fixed;
-inset:0;
-z-index:9999;
-background:#080f1d;
-align-items:center;
-justify-content:center;
-font-family:Arial,sans-serif;
-">
-  <div style="
-  background:#101c30;
-  border:1px solid #263e5c;
-  padding:30px;
-  border-radius:18px;
-  width:90%;
-  max-width:380px;
-  color:white;
-  box-sizing:border-box;
-  ">
-    <h1 style="color:#62b6ff;text-align:center;">GULL AI</h1>
-    <h2 id="authTitle" style="text-align:center;">Welcome back</h2>
-
-    <input id="authEmail" type="email" placeholder="Email address"
-      style="width:100%;padding:13px;margin:8px 0;box-sizing:border-box;border-radius:8px;border:1px solid #34516f;background:#091525;color:white;">
-
-    <input id="authPassword" type="password" placeholder="Password"
-      style="width:100%;padding:13px;margin:8px 0;box-sizing:border-box;border-radius:8px;border:1px solid #34516f;background:#091525;color:white;">
-
-    <button id="authSubmit" onclick="handleAuth()" style="
-    width:100%;padding:13px;margin-top:12px;
-    background:#399cff;color:white;border:0;
-    border-radius:8px;font-weight:bold;cursor:pointer;">
-      Log in
-    </button>
-
-    <p id="authMessage" style="text-align:center;color:#a9c8e8;"></p>
-
-    <p style="text-align:center;font-size:14px;">
-      <span id="authSwitchText">Need an account?</span>
-      <a href="#" onclick="toggleAuthMode(event)" style="color:#62b6ff;">Sign up</a>
-    </p>
-
-    <button onclick="continueAsGuest()" style="
-    width:100%;padding:11px;background:transparent;
-    border:1px solid #34516f;color:white;
-    border-radius:8px;cursor:pointer;">
-      Continue as guest
-    </button>
-  </div>
-</div>
 
 </body>
 </html>
