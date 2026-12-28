@@ -19,6 +19,7 @@ body{margin:0;background:#080c14;color:#edf4ff;font-family:Arial,sans-serif;heig
 .section{font-size:11px;color:#8292a8;margin:22px 8px 10px}
 .history{color:#a9b6c8;font-size:13px;padding:9px;border-radius:8px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .history:hover{background:#182337}
+.history.selected{background:#172438;color:white}
 .bottom{margin-top:auto}
 .upgrade{border:1px solid #263c55;border-radius:14px;padding:13px;margin-bottom:15px;font-size:13px}
 .upgrade button{width:100%;padding:10px;background:#111d2d;color:var(--blue);border:1px solid #35516d;border-radius:10px;margin-top:12px;cursor:pointer}
@@ -72,8 +73,8 @@ textarea::placeholder{color:#9eacc0}
   <div class="nav active">◉ &nbsp; Chat</div>
   <div class="nav">♧ &nbsp; API</div>
   <div class="nav">♧ &nbsp; Community</div>
-  <div class="section">PINNED</div>
- <div id="history"></div>
+  <div class="section">CHATS</div>
+  <div id="history"></div>
   <div class="bottom">
     <div class="upgrade">
       <b>♛ &nbsp; GULL Pro</b>
@@ -118,210 +119,302 @@ textarea::placeholder{color:#9eacc0}
   </div>
 </main>
 
-<!-- Account screen -->
 <div id="authScreen" style="display:none;position:fixed;inset:0;z-index:9999;background:#080f1d;align-items:center;justify-content:center;font-family:Arial,sans-serif;">
   <div style="background:#101c30;border:1px solid #263e5c;padding:30px;border-radius:18px;width:90%;max-width:380px;color:white;">
     <h1 style="color:#62b6ff;text-align:center;">GULL AI</h1>
     <h2 id="authTitle" style="text-align:center;">Welcome back</h2>
-
     <input id="authEmail" type="email" placeholder="Email address" autocomplete="email">
     <input id="authPassword" type="password" placeholder="Password" autocomplete="current-password">
-
-    <button id="authSubmit" onclick="handleAuth()" style="width:100%;padding:13px;margin-top:12px;background:#399cff;color:white;border:0;border-radius:8px;font-weight:bold;">
-      Log in
-    </button>
-
+    <button id="authSubmit" onclick="handleAuth()" style="width:100%;padding:13px;margin-top:12px;background:#399cff;color:white;border:0;border-radius:8px;font-weight:bold;">Log in</button>
     <p id="authMessage" style="text-align:center;color:#a9c8e8;"></p>
-
     <p style="text-align:center;font-size:14px;">
       <span id="authSwitchText">Need an account?</span>
       <a href="#" onclick="toggleAuthMode(event)" style="color:#62b6ff;">Sign up</a>
     </p>
-
-    <button onclick="continueAsGuest()" style="width:100%;padding:11px;background:transparent;border:1px solid #34516f;color:white;border-radius:8px;">
-      Continue as guest
-    </button>
+    <button onclick="continueAsGuest()" style="width:100%;padding:11px;background:transparent;border:1px solid #34516f;color:white;border-radius:8px;">Continue as guest</button>
   </div>
 </div>
 
 <script>
-const promptBox=document.getElementById('prompt');
-const messages=document.getElementById('messages');
-const content=document.getElementById('content');
+const promptBox = document.getElementById('prompt');
+const messages = document.getElementById('messages');
+const content = document.getElementById('content');
+const welcome = document.getElementById('welcome');
 
-function addMessage(text,type){
-  document.getElementById('welcome')?.remove();
-  const div=document.createElement('div');
-  div.className='message '+type;
-  div.textContent=text;
-  messages.appendChild(div);
-  content.scrollTop=content.scrollHeight;
+let chats = [];
+let activeChatId = null;
+
+try {
+  const storedChats = JSON.parse(localStorage.getItem('gull_chats') || '[]');
+  chats = Array.isArray(storedChats) ? storedChats : [];
+} catch (error) {
+  chats = [];
 }
 
-function sendMessage(){
-  const text=promptBox.value.trim();
-  if(!text)return;
-  addMessage(text,'user');
-  promptBox.value='';
-  addMessage("Thanks for trying GULL! 💙 The website interface is working. The AI brain still needs to be connected, which we'll set up next.",'bot');
-  const history=document.getElementById('history');
-  const item=document.createElement('div');
-  item.className='history';
-  item.textContent='◷  '+text.slice(0,23);
-  history.prepend(item);
+function saveChats() {
+  try {
+    localStorage.setItem('gull_chats', JSON.stringify(chats));
+  } catch (error) {
+    console.error('Could not save chats:', error);
+    alert('Your browser could not save this chat. It may be out of storage space.');
+  }
 }
 
-function suggest(text){
-  promptBox.value=text;
+function getActiveChat() {
+  return chats.find(chat => chat.id === activeChatId);
+}
+
+function createChat() {
+  const chat = {
+    id: Date.now().toString() + Math.random().toString(36).slice(2),
+    title: 'New Chat',
+    messages: []
+  };
+  chats.unshift(chat);
+  activeChatId = chat.id;
+  saveChats();
+  renderChat();
+  renderHistory();
+}
+
+function newChat() {
+  const current = getActiveChat();
+
+  if (current && current.messages.length === 0) {
+    renderChat();
+    return;
+  }
+
+  createChat();
+}
+
+function renderChat() {
+  const chat = getActiveChat();
+  messages.innerHTML = '';
+
+  if (!chat || chat.messages.length === 0) {
+    welcome.style.display = 'block';
+    return;
+  }
+
+  welcome.style.display = 'none';
+
+  chat.messages.forEach(message => {
+    const div = document.createElement('div');
+    div.className = 'message ' + message.type;
+    div.textContent = message.text;
+    messages.appendChild(div);
+  });
+
+  content.scrollTop = content.scrollHeight;
+}
+
+function renderHistory() {
+  const history = document.getElementById('history');
+  history.innerHTML = '';
+
+  chats.forEach(chat => {
+    const item = document.createElement('div');
+    item.className = 'history' + (chat.id === activeChatId ? ' selected' : '');
+    item.textContent = '◷  ' + chat.title;
+    item.title = chat.title;
+    item.addEventListener('click', () => openChat(chat.id));
+    history.appendChild(item);
+  });
+}
+
+function openChat(id) {
+  if (!chats.some(chat => chat.id === id)) return;
+  activeChatId = id;
+  renderChat();
+  renderHistory();
+}
+
+function addMessage(text, type) {
+  let chat = getActiveChat();
+
+  if (!chat) {
+    createChat();
+    chat = getActiveChat();
+  }
+
+  chat.messages.push({ text, type });
+
+  if (type === 'user' && chat.title === 'New Chat') {
+    chat.title = text.length > 28 ? text.slice(0, 28) + '…' : text;
+  }
+
+  saveChats();
+  renderChat();
+  renderHistory();
+}
+
+function sendMessage() {
+  const text = promptBox.value.trim();
+  if (!text) return;
+
+  if (!getActiveChat()) createChat();
+
+  addMessage(text, 'user');
+  promptBox.value = '';
+
+  addMessage(
+    "Thanks for trying GULL! 💙 The website interface is working. The real AI connection still needs to be set up.",
+    'bot'
+  );
+}
+
+function suggest(text) {
+  promptBox.value = text;
   promptBox.focus();
 }
 
-function newChat(){
-  messages.innerHTML='';
-  content.scrollTop=0;
-  content.insertAdjacentHTML('afterbegin',`<div class="welcome" id="welcome"><div class="logo">➤</div><small>Welcome to GULL AI</small><h1>How Can I Assist You?</h1><div class="suggestions"><button class="suggestion" onclick="suggest('Explain something complex')"><span>✧</span>Explain something complex →</button><button class="suggestion" onclick="suggest('Help me write some code')"><span>⌘</span>Write some code →</button><button class="suggestion" onclick="suggest('Help me create an image')"><span>▧</span>Create an image →</button></div></div>`);
-}
-
-function handleKey(event){
-  if(event.key==='Enter'&&!event.shiftKey){
+function handleKey(event) {
+  if (event.key === 'Enter' && !event.shiftKey) {
     event.preventDefault();
     sendMessage();
   }
 }
 
-function attachFile(input){
-  if(input.files.length){
-    addMessage('Selected file: '+input.files[0].name,'user');
-    addMessage('File upload is displayed, but file reading and AI analysis are not connected yet.','bot');
-  }
+function attachFile(input) {
+  if (!input.files || !input.files.length) return;
+
+  addMessage('Selected file: ' + input.files[0].name, 'user');
+  addMessage('File upload is displayed, but file reading and AI analysis are not connected yet.', 'bot');
+  input.value = '';
 }
 
-function voiceInput(){
-  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SpeechRecognition){
+function voiceInput() {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
     alert('Voice input is not supported in this browser. Try Chrome.');
     return;
   }
-  const recognition=new SpeechRecognition();
-  recognition.lang='en-GB';
-  recognition.onresult=e=>{
-    promptBox.value=e.results[0][0].transcript;
+
+  const recognition = new SpeechRecognition();
+  recognition.lang = 'en-GB';
+
+  recognition.onresult = event => {
+    promptBox.value = event.results[0][0].transcript;
   };
+
   recognition.start();
+}
+
+if (chats.length > 0) {
+  activeChatId = chats[0].id;
+  renderChat();
+  renderHistory();
+} else {
+  createChat();
 }
 </script>
 
-<!-- Supabase account system -->
 <script type="module">
-import { createClient } from
-  "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
 const SUPABASE_URL = "https://vpxeoyafcbqueugwlnvq.supabase.co";
-
-/* This is the public publishable key already used in your project.
-   Never put a secret or service-role key in website code. */
 const SUPABASE_KEY = "sb_publishable_UAvYe8DoTXs_yEwM7RlVfQ_KNqlsjHe";
 
-const gullDatabase = createClient(SUPABASE_URL,SUPABASE_KEY);
-let isSignUp=false;
+const gullDatabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const authScreen=document.getElementById("authScreen");
-const authMessage=document.getElementById("authMessage");
-const authSubmit=document.getElementById("authSubmit");
-const guestButton=document.getElementById("guestButton");
+let isSignUp = false;
 
-window.showAuth=function(){
-  authScreen.style.display="flex";
-  authMessage.textContent="";
+const authScreen = document.getElementById("authScreen");
+const authMessage = document.getElementById("authMessage");
+const authSubmit = document.getElementById("authSubmit");
+const guestButton = document.getElementById("guestButton");
+
+window.showAuth = function() {
+  authScreen.style.display = "flex";
+  authMessage.textContent = "";
 };
 
-window.continueAsGuest=function(){
-  authScreen.style.display="none";
+window.continueAsGuest = function() {
+  authScreen.style.display = "none";
 };
 
-window.toggleAuthMode=function(event){
+window.toggleAuthMode = function(event) {
   event.preventDefault();
-  isSignUp=!isSignUp;
+  isSignUp = !isSignUp;
 
-  document.getElementById("authTitle").textContent=
-    isSignUp?"Create your account":"Welcome back";
+  document.getElementById("authTitle").textContent =
+    isSignUp ? "Create your account" : "Welcome back";
 
-  authSubmit.textContent=isSignUp?"Sign up":"Log in";
+  authSubmit.textContent = isSignUp ? "Sign up" : "Log in";
 
-  document.getElementById("authSwitchText").textContent=
-    isSignUp?"Already have an account?":"Need an account?";
+  document.getElementById("authSwitchText").textContent =
+    isSignUp ? "Already have an account?" : "Need an account?";
 
-  event.currentTarget.textContent=isSignUp?"Log in":"Sign up";
-  authMessage.textContent="";
+  event.currentTarget.textContent = isSignUp ? "Log in" : "Sign up";
+  authMessage.textContent = "";
 };
 
-window.handleAuth=async function(){
-  const email=document.getElementById("authEmail").value.trim();
-  const password=document.getElementById("authPassword").value;
+window.handleAuth = async function() {
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPassword").value;
 
-  if(!email||!password){
-    authMessage.textContent="Please enter your email and password.";
+  if (!email || !password) {
+    authMessage.textContent = "Please enter your email and password.";
     return;
   }
 
-  if(password.length<8){
-    authMessage.textContent="Please use a password with at least 8 characters.";
+  if (password.length < 8) {
+    authMessage.textContent = "Please use a password with at least 8 characters.";
     return;
   }
 
-  authSubmit.disabled=true;
-  authMessage.textContent="Please wait...";
+  authSubmit.disabled = true;
+  authMessage.textContent = "Please wait...";
 
-  try{
-    if(isSignUp){
-      const {data,error}=await gullDatabase.auth.signUp({
+  try {
+    if (isSignUp) {
+      const { data, error } = await gullDatabase.auth.signUp({
         email,
         password,
-        options:{
-          emailRedirectTo:window.location.origin+window.location.pathname
+        options: {
+          emailRedirectTo: window.location.origin + window.location.pathname
         }
       });
 
-      if(error)throw error;
+      if (error) throw error;
 
-      authMessage.textContent=data.session
-        ?"Account created. You're signed in!"
-        :"Account created. Please check your email for a verification link.";
-    }else{
-      const {error}=await gullDatabase.auth.signInWithPassword({
+      authMessage.textContent = data.session
+        ? "Account created. You're signed in!"
+        : "Account created. Please check your email for a verification link.";
+    } else {
+      const { error } = await gullDatabase.auth.signInWithPassword({
         email,
         password
       });
 
-      if(error)throw error;
+      if (error) throw error;
 
-      authMessage.textContent="You're logged in!";
-      authScreen.style.display="none";
+      authMessage.textContent = "You're logged in!";
+      authScreen.style.display = "none";
     }
-  }catch(error){
-    authMessage.textContent=error.message||"Something went wrong. Please try again.";
-  }finally{
-    authSubmit.disabled=false;
+  } catch (error) {
+    authMessage.textContent = error.message || "Something went wrong. Please try again.";
+  } finally {
+    authSubmit.disabled = false;
   }
 };
 
-gullDatabase.auth.onAuthStateChange((_event,session)=>{
-  if(session){
-    authScreen.style.display="none";
-    guestButton.textContent="●  "+(session.user.email||"Account");
-    guestButton.onclick=async()=>{
-      const {error}=await gullDatabase.auth.signOut();
-      if(error){
-        alert("Couldn't log out: "+error.message);
-      }
+gullDatabase.auth.onAuthStateChange((_event, session) => {
+  if (session) {
+    authScreen.style.display = "none";
+    guestButton.textContent = "●  " + (session.user.email || "Account");
+
+    guestButton.onclick = async () => {
+      const { error } = await gullDatabase.auth.signOut();
+      if (error) alert("Couldn't log out: " + error.message);
     };
-  }else{
-    guestButton.textContent="●  Guest — Log in";
-    guestButton.onclick=window.showAuth;
+  } else {
+    guestButton.textContent = "●  Guest — Log in";
+    guestButton.onclick = window.showAuth;
   }
 });
-
-console.log("GULL account system initialized.");
 </script>
 
 </body>
