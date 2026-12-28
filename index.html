@@ -62,6 +62,7 @@ textarea::placeholder{color:#9eacc0}
 .spacer{flex:1}
 .model{color:#dcecff;background:#111e30;border:1px solid #26374d;border-radius:20px;padding:9px;font-size:12px}
 .send{width:44px;height:44px;border:0;border-radius:13px;background:var(--blue);color:#06111d;font-size:22px;cursor:pointer}
+.send:disabled{opacity:.5;cursor:wait}
 .footer{text-align:center;color:#6f8095;font-size:11px;padding-top:10px}
 
 #authScreen input{width:100%;padding:13px;margin:8px 0;border-radius:8px;border:1px solid #34516f;background:#091525;color:white}
@@ -89,7 +90,6 @@ textarea::placeholder{color:#9eacc0}
 
 <aside class="sidebar">
 
-  <!-- TOP-LEFT STAR LOGO -->
   <div class="brand">
     <img src="gull-pfp.webp" class="brand-pic" alt="GULL logo">
     GULL <span>AI</span>
@@ -112,7 +112,6 @@ textarea::placeholder{color:#9eacc0}
       <button onclick="alert('GULL Pro is coming soon!')">Explore Pro</button>
     </div>
 
-    <!-- BOTTOM-LEFT PROFILE PICTURE -->
     <button class="profile-button" id="guestButton" onclick="showAuth()">
       <img src="gull-pfp.webp" alt="GULL profile picture" class="profile-pic">
       <span id="accountLabel">Guest — Log in</span>
@@ -129,7 +128,6 @@ textarea::placeholder{color:#9eacc0}
 
     <div class="welcome" id="welcome">
 
-      <!-- CENTRE STAR LOGO -->
       <div class="logo">
         <img src="gull-pfp.webp" alt="GULL AI">
       </div>
@@ -173,7 +171,7 @@ textarea::placeholder{color:#9eacc0}
 
         <span class="model">GULL AI ▾</span>
 
-        <button class="send" onclick="sendMessage()">↑</button>
+        <button class="send" id="sendButton" onclick="sendMessage()">↑</button>
 
       </div>
     </div>
@@ -185,7 +183,6 @@ textarea::placeholder{color:#9eacc0}
 
 </main>
 
-<!-- LOGIN SCREEN -->
 <div id="authScreen" style="display:none;position:fixed;inset:0;z-index:9999;background:#080f1d;align-items:center;justify-content:center;font-family:Arial,sans-serif;">
 
   <div style="background:#101c30;border:1px solid #263e5c;padding:30px;border-radius:18px;width:90%;max-width:380px;color:white;">
@@ -219,9 +216,11 @@ const promptBox = document.getElementById('prompt');
 const messages = document.getElementById('messages');
 const content = document.getElementById('content');
 const welcome = document.getElementById('welcome');
+const sendButton = document.getElementById('sendButton');
 
 let chats = [];
 let activeChatId = null;
+let isSending = false;
 
 try {
   const storedChats = JSON.parse(localStorage.getItem('gull_chats') || '[]');
@@ -235,7 +234,7 @@ function saveChats() {
     localStorage.setItem('gull_chats', JSON.stringify(chats));
   } catch (error) {
     console.error('Could not save chats:', error);
-    alert('Your browser could not save this chat. It may be out of storage space.');
+    alert('Your browser could not save this chat.');
   }
 }
 
@@ -311,7 +310,6 @@ function openChat(id) {
   if (!chats.some(chat => chat.id === id)) return;
 
   activeChatId = id;
-
   renderChat();
   renderHistory();
 }
@@ -335,20 +333,87 @@ function addMessage(text, type) {
   renderHistory();
 }
 
-function sendMessage() {
+async function sendMessage() {
   const text = promptBox.value.trim();
 
-  if (!text) return;
+  if (!text || isSending) return;
 
   if (!getActiveChat()) createChat();
+
+  // Require an account because the AI function requires a signed-in user.
+  if (typeof window.gullAsk !== 'function') {
+    alert('GULL is still loading. Please refresh the page.');
+    return;
+  }
+
+  const originalChatId = activeChatId;
 
   addMessage(text, 'user');
   promptBox.value = '';
 
-  addMessage(
-    "Thanks for trying GULL! 💙 The website interface is working. The real AI connection still needs to be set up.",
-    'bot'
-  );
+  const chat = getActiveChat();
+
+  // Include recent conversation context.
+  const history = chat.messages
+    .slice(-12)
+    .map(message => ({
+      role: message.type === 'bot' ? 'assistant' : 'user',
+      content: message.text
+    }));
+
+  isSending = true;
+  sendButton.disabled = true;
+  sendButton.textContent = '…';
+
+  const loading = document.createElement('div');
+  loading.className = 'message bot';
+  loading.textContent = 'GULL is thinking...';
+  messages.appendChild(loading);
+
+  try {
+    const answer = await window.gullAsk(history);
+
+    // Save the answer to the chat that received the question.
+    const targetChat = chats.find(c => c.id === originalChatId);
+
+    if (targetChat) {
+      targetChat.messages.push({
+        text: answer,
+        type: 'bot'
+      });
+
+      saveChats();
+    }
+
+    if (activeChatId === originalChatId) {
+      renderChat();
+      renderHistory();
+    }
+
+  } catch (error) {
+    console.error('GULL AI error:', error);
+
+    const targetChat = chats.find(c => c.id === originalChatId);
+
+    if (targetChat) {
+      targetChat.messages.push({
+        text: 'Sorry, GULL could not connect. Please check your login and try again.',
+        type: 'bot'
+      });
+
+      saveChats();
+    }
+
+    if (activeChatId === originalChatId) {
+      renderChat();
+      renderHistory();
+    }
+
+  } finally {
+    isSending = false;
+    sendButton.disabled = false;
+    sendButton.textContent = '↑';
+  }
 }
 
 function suggest(text) {
@@ -390,6 +455,11 @@ function voiceInput() {
 
   recognition.onresult = event => {
     promptBox.value = event.results[0][0].transcript;
+    promptBox.focus();
+  };
+
+  recognition.onerror = () => {
+    alert('Voice input could not start. Please try again.');
   };
 
   recognition.start();
@@ -404,7 +474,7 @@ if (chats.length > 0) {
 }
 </script>
 
-<!-- SUPABASE AUTHENTICATION -->
+<!-- SUPABASE AND GULL AI CONNECTION -->
 <script type="module">
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
@@ -420,6 +490,35 @@ const authMessage = document.getElementById("authMessage");
 const authSubmit = document.getElementById("authSubmit");
 const guestButton = document.getElementById("guestButton");
 const accountLabel = document.getElementById("accountLabel");
+
+// Connect the website to the secure Supabase AI function.
+window.gullAsk = async function(messages) {
+
+  const { data: sessionData, error: sessionError } =
+    await gullDatabase.auth.getSession();
+
+  if (sessionError || !sessionData.session) {
+    throw new Error('Please log in before using GULL AI.');
+  }
+
+  const { data, error } = await gullDatabase.functions.invoke(
+    'gull-brain',
+    {
+      body: { messages }
+    }
+  );
+
+  if (error) {
+    console.error('Supabase function error:', error);
+    throw error;
+  }
+
+  if (!data || !data.answer) {
+    throw new Error('No AI response received.');
+  }
+
+  return data.answer;
+};
 
 window.showAuth = function() {
   authScreen.style.display = "flex";
@@ -494,7 +593,8 @@ window.handleAuth = async function() {
     }
 
   } catch (error) {
-    authMessage.textContent = error.message || "Something went wrong. Please try again.";
+    authMessage.textContent =
+      error.message || "Something went wrong. Please try again.";
 
   } finally {
     authSubmit.disabled = false;
@@ -523,6 +623,14 @@ gullDatabase.auth.onAuthStateChange((_event, session) => {
   }
 
 });
+
+// Check whether a user is already signed in.
+const { data: initialSession } = await gullDatabase.auth.getSession();
+
+if (!initialSession.session) {
+  accountLabel.textContent = "Guest — Log in";
+}
+
 </script>
 
 </body>
